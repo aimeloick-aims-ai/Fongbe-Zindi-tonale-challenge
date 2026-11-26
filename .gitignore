@@ -1,0 +1,33 @@
+# Competition data and extracted audio (confidential; do not commit)
+Train_*.csv
+Test.csv
+SampleSubmission.csv
+audio/
+audio_*.tar
+SHA256SUMS
+
+# Training outputs and generated files
+checkpoints/
+outputs/
+models/
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.tflite
+submission.csv
+predictions.csv
+report.json
+
+# Python and notebook artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Local/editor files
+.env
+.vscode/
+.idea/

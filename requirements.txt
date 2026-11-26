@@ -1,0 +1,2 @@
+# Minimal dependency for the official local scoring script.
+rapidfuzz==3.14.3

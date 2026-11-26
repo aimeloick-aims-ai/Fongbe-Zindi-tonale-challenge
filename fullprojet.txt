@@ -1,0 +1,134 @@
+﻿# BENIN Fongbe Tonal ASR Challenge
+
+## Challenge overview
+
+**Organiser:** Zindi, in partnership with Benin's Ministry of Digital Transformation and Innovation (MTDI), the Agency for Information Systems and Digital Affairs (ASIN), and the Institute for Inclusive Digital Africa (IIDiA), as part of the J'aime Ma Langue project.
+
+**Prize pool:** $5,000 USD  
+**Start:** 20 November 2026  
+**Close:** 13 December 2026  
+**Results revealed:** 14 December 2026
+
+## Objective
+
+Build an automatic speech recognition (ASR) system that transcribes spoken Fongbe into correctly spelled, fully tone-marked text. The system is trained on roughly 350 hours of speech from multiple speakers, domains and recording conditions. It must run offline on a single CPU thread within the competition's size, speed and memory limits.
+
+Fongbe is a tonal language spoken widely in southern Benin. Tone marks can change a word's meaning, so accurate tone recognition is an essential part of transcription. The challenge aims to support low-cost speech technology for Fongbe and other tonal languages of Benin and West Africa.
+
+## Data
+
+All recordings are mono, 16 kHz, 16-bit WAV files. Speakers are identified by anonymous codes. Data is provided as-is, without additional annotation.
+
+### Training sets
+
+- **Train_reliable.csv** — approximately 106 hours of linguist-reviewed, tone-marked speech. The `recommended_validation` column identifies speakers for local validation.
+- **Train_uncertain.csv** — approximately 198 hours of speech with uncertain tone annotations. The `protocol` column identifies recording protocol (`p1`, `p2` or `p3`). Filtering and weighting are possible approaches for this data.
+- **Train_religious.csv** — approximately 42 hours of Bible readings from one speaker, with tone-marked transcriptions. The `book` and `chapter` metadata are available where applicable.
+
+Training files contain `id`, `audio_path`, `transcription`, `speaker_id` and `duration`, plus available metadata such as `recommended_validation`, `protocol`, `book` and `chapter`.
+
+### Test set
+
+`Test.csv` contains 9,407 recordings (approximately 22 hours) without transcriptions:
+
+- **General speech:** 6,382 recordings from 60 speakers absent from the training data.
+- **Religious speech:** 3,025 recordings from the same reader as `Train_religious.csv`, covering Bible books held out from training.
+
+Both sets are split between the public and private leaderboards. The general split uses different speakers, and the religious split uses different Bible books, to measure generalisation to unseen voices and content.
+
+## Evaluation and submission
+
+The metric is Weighted Word Error Rate on syllabified text. Longer references receive greater influence through a square-root word-count weight. Lower scores are better.
+
+Submit a CSV matching `SampleSubmission.csv` with two columns:
+
+- `ID` — the test recording ID.
+- `Target` — the predicted Fongbe transcription processed with `syllabify.py`.
+
+**Every prediction must be processed with `syllabify.py`.** The script normalises text, splits words into syllables and represents tone with digits. This allows tone errors to be measured at the syllable level. Unsyllabified submissions will score poorly.
+
+## Transcription conventions
+
+- Acute accent (´) represents high tone.
+- Grave accent (`) represents low tone.
+- Caron (ˇ) represents rising tone.
+- Preserve Fongbe letters such as `ɖ`, `ɛ` and `ɔ`.
+- French and English loanwords retain their original spelling without tone marks.
+- Consult `conventions.md` for complete writing, normalisation and scoring rules.
+
+## Frugality requirements
+
+These limits apply to the complete inference system, from audio to tone-marked transcription. They are eliminatory for prizes:
+
+- **Model/system size:** at most 1,000 MB of weights, including pretrained models and language models after quantisation.
+- **Speed:** real-time factor at most 1 on one CPU thread over the full test set.
+- **Memory:** at most 2 GB peak RAM.
+- **Environment:** offline inference, with no GPU, network access or external API.
+
+Training may use GPUs. Top-ranked teams may be asked to provide inference code, weights, a Docker container or reproducible script, external-resource licences and an isolated encoder for the summary paper's tone analysis. Organisers will rerun solutions on a reference machine using `measure_frugality.py`; systems over a limit or with a score that does not reproduce may be excluded from prizes.
+
+## Provided resources
+
+- `audio_*.tar` — audio archives; use `SHA256SUMS` to verify downloads. Archive links are available in the competition Chat.
+- `conventions.md` — transcription rules, normalisation, scoring and permitted resources.
+- `syllabify.py` — mandatory submission preprocessing.
+- `normalize.py` and `score.py` — text normalisation, local evaluation and tone-error diagnostics.
+- `test_score.py` — checks the scoring implementation.
+- `measure_frugality.py` — checks model size, CPU inference speed, memory and offline operation.
+- `starter_notebook.ipynb` — a w2v-BERT 2.0 baseline covering data preparation, fine-tuning, evaluation and submission generation. It runs on a free Kaggle T4 GPU but does not meet inference-efficiency requirements as supplied.
+
+## Rules summary
+
+- Use only open-source languages, tools and publicly available open-source packages.
+- Only the datasets provided for this challenge may be used. Challenge data is confidential and may be used only for this competition; do not redistribute or use it for other purposes. Delete it at the end of the challenge unless organisers request retention for verification.
+- Pretrained models are allowed if openly available to all and declared as required.
+- Automated machine-learning tools (AutoML) are not permitted.
+- Manual annotation or correction is forbidden. Automatic filtering and weighting of uncertain data are allowed.
+- For permitted external resources, consult `conventions.md`; pretrained models and public data must meet its availability, licensing and declaration requirements. Only the Bible text in `Train_religious.csv` may be used; other Fongbe Bible text is forbidden.
+- Individual or team participation is allowed; teams may have up to four members. Private code sharing outside a team is prohibited.
+- There are at most five submissions per day and 100 overall. Choose two submissions for private leaderboard judging before the challenge closes.
+- Top 10 teams may be asked to submit code for review. Winning solutions must be reproducible and may be subject to copyright assignment and other official challenge rules.
+
+This summary is for convenience. The official competition rules and `conventions.md` govern participation.
+
+## Transcription and scoring tools
+
+For local validation, `score.py` accepts plain (not syllabified) transcriptions and reports the syllable error score plus tone diagnostics. `test_score.py` verifies the scoring implementation, and running `syllabify.py` directly runs its preprocessing self-test.
+
+Example: convert plain transcriptions to the required submission format with Python/pandas:
+
+```python
+import pandas as pd
+from syllabify import syllabify
+
+plain = pd.read_csv("my_transcriptions.csv")  # columns: id, transcription
+submission = pd.DataFrame({
+    "ID": plain["id"],
+    "Target": plain["transcription"].fillna("").map(syllabify),
+})
+submission.to_csv("submission.csv", index=False)
+```
+
+## Challenge rules and participation
+
+### Teams and collaboration
+
+Participants may compete individually or in teams of up to four. Team submission allowances account for submissions made by members before team formation. Multiple accounts and collaboration across multiple teams are prohibited. Private code sharing outside a team is prohibited; code intended to be shared must be made available to all participants through the platform. Team leaders manage invitations, merges and leadership. Teams cannot add members during the final five days of a challenge or the final hour of a hackathon. A team may be disbanded only before it makes a submission.
+
+### Data, packages and permitted resources
+
+Challenge datasets may be used only to participate in this challenge. Do not copy, share, publish or redistribute the data or derived materials, including with other teams. Delete the data at the end of the challenge unless organisers request it for verification. Notify Zindi immediately about unauthorised access or transmission.
+
+Open-source packages are required. Pretrained models may be used if they are openly available to everyone. AutoML is prohibited. For detailed restrictions on public data, licensing, Bible text and other resources, follow `conventions.md` and the official rules.
+
+### Submissions and leaderboard
+
+The limit is five submissions per day and 100 total. Select two submissions for private leaderboard judging before the challenge ends; if none are selected, the rules specify how submissions will be chosen. The public leaderboard is provisional; the private leaderboard determines final ranking. A submission must pass processing to count. If tied, the earlier submission wins.
+
+### Code review and reproducibility
+
+Top-ranked teams may be asked to provide code within the stated review window. The solution must reproduce its leaderboard score. Set random seeds and ensure the code runs in the review environment. Custom packages in a submission notebook and paid services or trials requiring a credit card are not allowed. Winning solutions may require verification and assignment of worldwide copyright to Zindi under the official rules.
+
+### Rule enforcement
+
+Zindi may disqualify participants or submissions that violate the rules or compromise the challenge. The official rules describe consequences, code review windows, payment conditions and other terms. Entry constitutes acceptance of those rules; consult the official challenge page for the complete current text.
